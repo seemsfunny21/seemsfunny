@@ -1483,3 +1483,6 @@ input:checked + .slider:before { transform: translateX(26px); }
     align-self: stretch !important;
 }
 
+
+/* Center-first typography. Existing explicit left/right rules remain for readable tables, long instructions and icon-led rows. */
+body { text-align: center; }
