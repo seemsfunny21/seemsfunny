@@ -12,7 +12,7 @@ const CACHE_META_URL = './__pegasus_permanent_cache_meta__.json';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
-    './style.css',
+    './style.css?v=center-20261204',
     './manifest.js',
     './dialogs.js',
     './i18n.js',
