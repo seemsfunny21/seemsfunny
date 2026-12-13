@@ -1,12 +1,14 @@
-# PEGASUS 311 — Permanent offline preload
+# PEGASUS — Permanent offline preload (current cache/service-worker 323)
+
+Phase 1 (cache/SW 322) and Phase 2 (cache/SW 323) were safety maintenance only: safe storage parsing, escaping, PWA manifest, social PIN hashing with legacy migration, EmailJS SRI pinning and dead-module cache cleanup. No appearance or functionality changes. The historical 311 notes below describe the preload fix that still applies.
 
 **Root cause of repeat preload:** speculative media extension variants returned 404; incomplete cache was correctly never marked complete. The invalid manifest caused perpetual retries.
 
 **Fix:** `app.js/getPegasusKnownMediaUrls()` enumerates verified media assets. Run `node tests/safety-regression.cjs` before adding any video/image: the tests assert that every listed asset exists and the asset list covers all media in `images/` and `videos/`.
 
-Service worker cache version and page ready-key version must remain aligned (`311`). Existing media should migrate from older `pegasus-permanent-local-v*` caches. Do not change cache version for UI-only edits unless necessary.
+Service worker cache version and page ready-key version must remain aligned (currently `323`). Existing media should migrate from older `pegasus-permanent-local-v*` caches. Do not change cache version for UI-only edits unless necessary.
 
-For first-load problems, inspect DevTools → Application → Cache Storage and confirm `__pegasus_permanent_cache_meta__.json` exists under `pegasus-permanent-local-v311`. **Do not clear site data to debug**, because localStorage holds personal data.
+For first-load problems, inspect DevTools → Application → Cache Storage and confirm `__pegasus_permanent_cache_meta__.json` exists under `pegasus-permanent-local-v323`. **Do not clear site data to debug**, because localStorage holds personal data.
 
 ---
 

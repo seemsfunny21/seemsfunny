@@ -2018,7 +2018,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
     });
 
     const state = {
-        version: '322',
+        version: '323',
         started: false,
         completed: false,
         percent: 0,
@@ -2028,7 +2028,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
         skipped: 0,
         bytes: 0,
         readyPromise,
-        readyKey: 'pegasus_permanent_assets_ready_v322',
+        readyKey: 'pegasus_permanent_assets_ready_v323',
 
         getReadyMarker() {
             try {
@@ -2104,11 +2104,12 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
                 './mobile/car-mobile.js', './mobile/parking-mobile.js', './mobile/inventory-mobile.js', './mobile/ems-mobile.js',
                 './mobile/supplies-mobile.js', './mobile/finance-mobile.js', './mobile/social-mobile.js', './mobile/movies-mobile.js',
                 './mobile/youtube-mobile.js', './mobile/weather-mobile.js', './mobile/missions-mobile.js',
-                './mobile/biometrics-mobile.js', './mobile/maintenance-mobile.js', './mobile/oracle-mobile.js', './mobile/lifting-mobile.js'
+                './mobile/maintenance-mobile.js', './mobile/oracle-mobile.js', './mobile/lifting-mobile.js',
+                './mobile/shell-layout-mobile.js', './mobile/pegasus-hero.webp'
             ];
 
             const all = Array.from(new Set([...staticUrls, ...urls]));
-            const cache = await caches.open('pegasus-permanent-local-v322-page-fallback');
+            const cache = await caches.open('pegasus-permanent-local-v323-page-fallback');
             let done = 0;
             let ok = 0;
             let skipped = 0;
@@ -2173,7 +2174,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
                     }
 
                     const swPath = window.location.pathname.includes('/mobile/') ? '../sw.js' : './sw.js';
-                    await navigator.serviceWorker.register(`${swPath}?v=3.36.322`);
+                    await navigator.serviceWorker.register(`${swPath}?v=3.36.323`);
                     const registration = await navigator.serviceWorker.ready;
                     const target = navigator.serviceWorker.controller || registration.active || registration.waiting || registration.installing;
 
@@ -2420,7 +2421,7 @@ async function readPegasusCachedVideo(cleanSrc) {
     if (!('caches' in window)) return null;
     const url = new URL(cleanSrc, window.location.href).href;
     const names = await caches.keys();
-    const current = 'pegasus-permanent-local-v322';
+    const current = 'pegasus-permanent-local-v323';
     const ordered = [current, ...names.filter(name => name !== current && name.startsWith('pegasus-permanent-local-'))];
     for (const name of ordered) {
         if (!names.includes(name)) continue;
@@ -2506,7 +2507,7 @@ function waitForPegasusVideo(src, vid, label) {
                             blob = downloaded;
                             if ('caches' in window) {
                                 try {
-                                    const cache = await caches.open('pegasus-permanent-local-v322');
+                                    const cache = await caches.open('pegasus-permanent-local-v323');
                                     await cache.put(url, new Response(blob, { headers: { 'Content-Type': blob.type, 'Content-Length': String(blob.size) } }));
                                 } catch (_) {}
                             }

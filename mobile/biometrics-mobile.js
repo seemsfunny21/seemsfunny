@@ -169,12 +169,12 @@
         const container = document.getElementById('bio-content');
         if (!container) return;
 
-        const entries = JSON.parse(localStorage.getItem(BIO_DATA_KEY)) || [];
+        const entries = loadEntries();
         let html = '';
 
         // --- 🧠 PEGASUS NEXUS: Cross-Data Correlation ---
         try {
-            const history = JSON.parse(localStorage.getItem('pegasus_weekly_history')) || {};
+            const history = window.PegasusSafeStorage ? window.PegasusSafeStorage.readJSON('pegasus_weekly_history', {}) : {};
             const targets = { "Στήθος": 14, "Πλάτη": 16, "Πόδια": 8, "Χέρια": 12, "Ώμοι": 8, "Κορμός": 16 };
 
             let currentLoad = 0;

@@ -16,13 +16,13 @@ window.PegasusAI = {
             },
             performance: {
                 todayKcal: localStorage.getItem("pegasus_today_kcal") || 0,
-                weeklyHistory: JSON.parse(localStorage.getItem("pegasus_weekly_history")) || {},
-                lastWorkout: localStorage.getItem("pegasus_workouts_done") ? Object.keys(JSON.parse(localStorage.getItem("pegasus_workouts_done"))).pop() : "None"
+                weeklyHistory: window.PegasusSafeStorage ? window.PegasusSafeStorage.readJSON("pegasus_weekly_history", {}) : {},
+                lastWorkout: (() => { const done = window.PegasusSafeStorage ? window.PegasusSafeStorage.readJSON("pegasus_workouts_done", {}) : {}; const keys = Object.keys(done || {}); return keys.length ? keys.pop() : "None"; })()
             },
             logistics: {
-                inventory: JSON.parse(localStorage.getItem("pegasus_supp_inventory")) || { prot: 0, crea: 0 },
-                missions: JSON.parse(localStorage.getItem("pegasus_missions_v1")) || [],
-                biometrics: JSON.parse(localStorage.getItem("pegasus_biometrics_v1"))?.[0] || { sleep: 0, energy: 0 }
+                inventory: window.PegasusSafeStorage ? window.PegasusSafeStorage.readJSON("pegasus_supp_inventory", { prot: 0, crea: 0 }) : { prot: 0, crea: 0 },
+                missions: window.PegasusSafeStorage ? window.PegasusSafeStorage.readJSON("pegasus_missions_v1", []) : [],
+                biometrics: (window.PegasusSafeStorage ? window.PegasusSafeStorage.readJSON("pegasus_biometrics_v1", []) : [])[0] || { sleep: 0, energy: 0 }
             },
             environment: {
                 time: new Date().toLocaleTimeString('el-GR'),

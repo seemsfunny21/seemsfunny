@@ -1,3 +1,20 @@
+PEGASUS PHASE 2 SAFETY MAINTENANCE (CACHE/SERVICE-WORKER 323)
+- Social vault PIN is stored only as a salted PBKDF2-SHA256 hash (WebCrypto);
+  legacy plaintext PINs unlock once with the same PIN and migrate automatically.
+  Social entries remain plain JSON in localStorage/backups by design, so
+  backup/restore recovery semantics are unchanged. The PIN locks the vault
+  screen; it does not encrypt the entries.
+- EmailJS CDN pinned to 3.12.1 with an SRI integrity hash (desktop + mobile).
+- Dead modules removed from offline cache lists (files kept in the repo);
+  page fallback cache aligned with the service-worker app shell.
+- Cache/service-worker version 323; older permanent media caches are retained
+  for migration. No CSS, UI text, workout or functionality changes.
+- Added .gitignore, package.json test script and PIN behavior tests.
+- Owner decisions still pending: legacy cloudSync.js history removal and
+  credential rotation, EmailJS dashboard domain restrictions, LICENSE choice,
+  repository description/visibility correction.
+- Medical disclaimer added to README (documentation only, no UI change).
+
 PEGASUS 311 — RESTORE ONCE-ONLY PERMANENT OFFLINE PRELOAD
 Root cause: v310 generated 103 media URLs, 51 did not exist (.jpg/.webp variants).
 This prevented "complete" metadata, restarting all downloads on each page open.

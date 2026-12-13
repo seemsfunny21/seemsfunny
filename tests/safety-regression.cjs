@@ -408,6 +408,93 @@ async function main() {
         assert.ok(reporting.includes("PEGASUS EMAIL: storage unavailable"));
         assert.ok(reporting.includes("PEGASUS EMAIL: EmailJS did not load"));
     });
+    // Phase 2: social vault PIN hashing, legacy migration and SRI pinning.
+    await checkAsync('social PIN migrates from plaintext to salted hash and still unlocks', async () => {
+        const social = read('mobile/social-mobile.js');
+        const makeVault = (initialPin) => {
+            const store = new Map(initialPin ? [['pegasus_master_pin', initialPin]] : []);
+            const el = () => ({ value: '', innerHTML: '', style: {}, focus() {} });
+            const elements = {};
+            ['socialPinInput','socialLockScreen','socialSecureArea','pinError',
+             'social-content','addSocialForm','btnAddSocial','newSocialName','btnSortSocial']
+                .forEach(id => { elements[id] = el(); });
+            const alerts = [];
+            const ctx = {
+                window: {
+                    crypto: require('node:crypto').webcrypto,
+                    PegasusSafeStorage: { readJSON: (k, fb) => { try { const v = JSON.parse(store.get(k)); return v == null ? fb : v; } catch (_) { return fb; } } },
+                    PegasusMobileSafe: { escapeJsString: v => JSON.stringify(String(v)) }
+                },
+                document: { addEventListener() {}, getElementById: id => elements[id] || null },
+                localStorage: {
+                    getItem: k => store.has(k) ? store.get(k) : null,
+                    setItem: (k, v) => store.set(k, String(v))
+                },
+                alert: msg => alerts.push(String(msg)),
+                btoa, atob, TextEncoder, setTimeout, console
+            };
+            vm.createContext(ctx); vm.runInContext(social, ctx);
+            return { store, elements, alerts, social: ctx.window.PegasusSocial };
+        };
+
+        // Legacy plaintext: wrong PIN must not migrate or unlock.
+        let v = makeVault('1234');
+        v.elements.socialPinInput.value = '9999';
+        await v.social.verifyPin();
+        assert.equal(v.store.get('pegasus_master_pin'), '1234', 'wrong PIN must not migrate');
+        assert.equal(v.elements.pinError.style.display, 'block');
+        assert.notEqual(v.elements.socialSecureArea.style.display, 'block');
+
+        // Legacy plaintext: correct PIN unlocks and migrates to a hash.
+        v.elements.socialPinInput.value = '1234';
+        await v.social.verifyPin();
+        const migrated = v.store.get('pegasus_master_pin');
+        assert.ok(migrated.startsWith('pbkdf2-sha256$'), 'PIN stored as PBKDF2 hash');
+        assert.ok(!migrated.includes('1234'), 'plaintext PIN no longer stored');
+        assert.equal(v.elements.socialSecureArea.style.display, 'block');
+        assert.equal(v.elements.socialPinInput.value, '');
+
+        // Hashed PIN: same PIN unlocks again, wrong PIN is rejected.
+        v.social.lockVault();
+        v.elements.socialPinInput.value = '0000';
+        await v.social.verifyPin();
+        assert.equal(v.elements.pinError.style.display, 'block');
+        v.elements.socialPinInput.value = '1234';
+        await v.social.verifyPin();
+        assert.equal(v.elements.socialSecureArea.style.display, 'block');
+        assert.equal(v.store.get('pegasus_master_pin'), migrated, 'hash is stable across unlocks');
+
+        // First-time setup stores a hash, never the plaintext PIN.
+        v = makeVault(null);
+        v.elements.socialPinInput.value = '12';
+        await v.social.verifyPin();
+        assert.equal(v.store.has('pegasus_master_pin'), false, 'short PIN is not stored');
+        v.elements.socialPinInput.value = '5678';
+        await v.social.verifyPin();
+        assert.ok(v.store.get('pegasus_master_pin').startsWith('pbkdf2-sha256$'));
+        assert.equal(v.elements.socialSecureArea.style.display, 'block');
+    });
+    check('EmailJS CDN is pinned with SRI on desktop and mobile', () => {
+        const sri = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3.12.1/dist/email.min.js" integrity="sha384-';
+        assert.ok(html.includes(sri), 'desktop EmailJS SRI');
+        assert.ok(mobile.includes(sri), 'mobile EmailJS SRI');
+        assert.ok(!html.includes('@emailjs/browser@3/dist'), 'no floating EmailJS version on desktop');
+        assert.ok(!mobile.includes('@emailjs/browser@3/dist'), 'no floating EmailJS version on mobile');
+    });
+    check('offline fallback cache excludes dead modules and covers the app shell', () => {
+        assert.ok(!app.includes("'./mobile/biometrics-mobile.js'"), 'dead biometrics module not cached');
+        assert.ok(app.includes("'./mobile/shell-layout-mobile.js'"), 'shell layout in fallback cache');
+        assert.ok(app.includes("'./mobile/pegasus-hero.webp'"), 'hero in fallback cache');
+        assert.ok(!sw.includes('biometrics-mobile'), 'dead biometrics module not in SW cache');
+        assert.ok(!sw.includes('cloudSync'), 'legacy cloudSync not in SW cache');
+    });
+    check('package.json test script runs the safety regression suite', () => {
+        const pkg = JSON.parse(read('package.json'));
+        assert.equal(pkg.private, true);
+        assert.equal(pkg.scripts.test, 'node tests/safety-regression.cjs');
+        assert.ok(!pkg.dependencies || !Object.keys(pkg.dependencies).length, 'no runtime dependencies added');
+        assert.ok(read('.gitignore').includes('node_modules/'));
+    });
     // Evaluate SW in a mock service worker, without network or the user's browser data.
     await checkAsync('PWA failed downloads are not marked complete',async()=>{
         const cached=new Map();
