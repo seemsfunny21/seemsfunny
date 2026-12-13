@@ -123,7 +123,7 @@ const PegasusReporting = {
         } catch (e) {}
 
         try {
-            const history = JSON.parse(localStorage.getItem("pegasus_cardio_history") || "[]");
+            const history = window.PegasusSafeStorage.readJSON("pegasus_cardio_history", []);
             if (Array.isArray(history)) {
                 const match = history.find(item => item && item.date === displayDateStr);
                 if (match) return match;

@@ -165,11 +165,11 @@ window.PegasusCar = {
     },
 
     load: function() {
-        const identity = JSON.parse(localStorage.getItem(CAR_M.car.identity)) ||
-                         JSON.parse(localStorage.getItem(CAR_M.car.legacySpecs)) || {};
+        const identity = window.PegasusSafeStorage.readJSON(CAR_M.car.identity, null) ||
+                         window.PegasusSafeStorage.readJSON(CAR_M.car.legacySpecs, {});
 
-        const dates = JSON.parse(localStorage.getItem(CAR_M.car.dates)) ||
-                      JSON.parse(localStorage.getItem(CAR_M.car.legacyDates)) || {};
+        const dates = window.PegasusSafeStorage.readJSON(CAR_M.car.dates, null) ||
+                      window.PegasusSafeStorage.readJSON(CAR_M.car.legacyDates, {});
 
         const fields = {
             'carPlate': identity.plate, 'carModel': identity.model,
@@ -190,7 +190,7 @@ window.PegasusCar = {
         const k = document.getElementById('srvKm')?.value;
         if (!t || !k) return;
 
-        let logs = JSON.parse(localStorage.getItem(CAR_M.car.service)) || [];
+        let logs = window.PegasusSafeStorage.readJSON(CAR_M.car.service, []);
 
         // 🛡️ DATE FORMAT FIX: Αποφυγή el-GR format trap
         const rawDate = new Date();
@@ -208,10 +208,10 @@ window.PegasusCar = {
     },
 
     renderServiceLog: function() {
-        let logs = JSON.parse(localStorage.getItem(CAR_M.car.service));
+        let logs = window.PegasusSafeStorage.readJSON(CAR_M.car.service, null);
 
         if (!logs || logs.length === 0) {
-            logs = JSON.parse(localStorage.getItem(CAR_M.car.legacyService)) || [];
+            logs = window.PegasusSafeStorage.readJSON(CAR_M.car.legacyService, []);
             if (logs.length > 0) localStorage.setItem(CAR_M.car.service, JSON.stringify(logs));
         }
 
@@ -238,7 +238,7 @@ window.PegasusCar = {
 
     deleteLog: async function(idx) {
         if(!confirm("Οριστική διαγραφή αυτής της εργασίας;")) return;
-        let logs = JSON.parse(localStorage.getItem(CAR_M.car.service)) || [];
+        let logs = window.PegasusSafeStorage.readJSON(CAR_M.car.service, []);
         logs.splice(idx, 1);
         localStorage.setItem(CAR_M.car.service, JSON.stringify(logs));
 

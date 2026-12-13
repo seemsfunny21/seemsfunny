@@ -2,7 +2,8 @@
 <html lang="el">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
     <title>Pegasus Workout - Seemsfunny</title>
     <link rel="stylesheet" href="style.css?v=center-20261204">
     <link rel="icon" type="image/png" href="images/favicon.png">
@@ -485,7 +486,7 @@
 
         window.addEventListener('load', () => {
             const swPath = window.location.pathname.includes('mobile/') ? '../sw.js' : './sw.js';
-            navigator.serviceWorker.register(swPath + '?v=3.36.321.2').catch(err => console.error("🛡️ SW Error:", err));
+            navigator.serviceWorker.register(swPath + '?v=3.36.322').catch(err => console.error("🛡️ SW Error:", err));
         });
     }
 </script>

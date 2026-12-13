@@ -110,7 +110,7 @@ window.saveCardioData = async function() {
     const targetsKey = M?.workout?.muscleTargets || 'pegasus_muscle_targets';
     const statsKey = M?.system?.stats || 'pegasus_stats';
 
-    let historySets = JSON.parse(localStorage.getItem(historyKey) || "{}");
+    let historySets = window.PegasusSafeStorage.readJSON(historyKey, {});
     const currentLegSets = Math.max(0, parseInt(historySets["Πόδια"] || 0, 10));
     const credit = Math.max(0, Math.min(maxCyclingCredit, km >= 15 ? maxCyclingCredit : Math.round(Math.max(0, km) / 2)));
 
@@ -122,7 +122,7 @@ window.saveCardioData = async function() {
     historySets["Πόδια"] = currentLegSets + credit;
     localStorage.setItem(historyKey, JSON.stringify(historySets));
 
-    let stats = JSON.parse(localStorage.getItem(statsKey) || "{}");
+    let stats = window.PegasusSafeStorage.readJSON(statsKey, {});
     if (!stats || typeof stats !== "object") stats = {};
     if (typeof stats.totalSets !== "number") stats.totalSets = 0;
     if (!stats.exerciseHistory || typeof stats.exerciseHistory !== "object") stats.exerciseHistory = {};
@@ -156,7 +156,7 @@ window.saveCardioData = async function() {
         const cyclingDoneKey = M?.workout?.cycling_done || "pegasus_cycling_done";
         let cyclingData = {};
         try {
-            const parsed = JSON.parse(localStorage.getItem(cyclingDoneKey) || "{}");
+            const parsed = window.PegasusSafeStorage.readJSON(cyclingDoneKey, {});
             if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) cyclingData = parsed;
         } catch (_) {}
 
@@ -167,7 +167,7 @@ window.saveCardioData = async function() {
     }
 
     /* --- 4. ΙΣΤΟΡΙΚΟ ΚαταγραφήΣ (50 entries max) --- */
-    let historyLog = JSON.parse(localStorage.getItem("pegasus_cardio_history") || "[]");
+    let historyLog = window.PegasusSafeStorage.readJSON("pegasus_cardio_history", []);
     if (!Array.isArray(historyLog)) historyLog = [];
 
     historyLog.unshift({

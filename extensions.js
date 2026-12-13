@@ -64,7 +64,7 @@ function showWeeklyPlanner() {
         d.setDate(d.getDate() - i);
 
         const dateStr = getPegasusDisplayDateStr(d);
-        const data = JSON.parse(localStorage.getItem(getPegasusFoodLogKey(dateStr)) || "[]");
+        const data = window.PegasusSafeStorage.readJSON(getPegasusFoodLogKey(dateStr), []);
         data.forEach(item => history.push(String(item.name || "").toLowerCase()));
     }
 
@@ -132,7 +132,7 @@ window.addFromPlanner = function(n, k, p) {
 
     // 2. Καταγραφή στη Συμφωνία (Agreement Log)
     const today = getPegasusDisplayDateStr(new Date());
-    let agreementLog = JSON.parse(localStorage.getItem('kouki_agreement_log') || "[]");
+    let agreementLog = window.PegasusSafeStorage.readJSON('kouki_agreement_log', []);
     agreementLog.push({ date: today, food: n });
     localStorage.setItem('kouki_agreement_log', JSON.stringify(agreementLog));
 
@@ -152,7 +152,7 @@ window.addFromPlanner = function(n, k, p) {
    ========================================================================== */
 window.updateKoukiBalance = function() {
     let totalStock = parseInt(localStorage.getItem('kouki_total_stock') || "30", 10);
-    const log = JSON.parse(localStorage.getItem('kouki_agreement_log') || "[]");
+    const log = window.PegasusSafeStorage.readJSON('kouki_agreement_log', []);
     const consumed = log.length;
     const remaining = totalStock - consumed;
 
@@ -201,7 +201,7 @@ window.setKoukiStock = function(amount) {
 });
 
 window.showHistory = function() {
-    const log = JSON.parse(localStorage.getItem('kouki_agreement_log') || "[]");
+    const log = window.PegasusSafeStorage.readJSON('kouki_agreement_log', []);
     const stock = localStorage.getItem('kouki_total_stock') || "30";
     console.log("--- PEGASUS AGREEMENT AUDIT ---");
     console.table(log);
@@ -216,7 +216,7 @@ window.checkDailyRoutinePC = function() {
     const flagKey = "pegasus_routine_injected_" + dateStr;
     const extraWheyMarkerKey = "pegasus_extra_whey_routine_injected_" + dateStr;
     const todayFoodLogKey = getPegasusFoodLogKey(dateStr);
-    const todayLog = JSON.parse(localStorage.getItem(todayFoodLogKey) || "[]");
+    const todayLog = window.PegasusSafeStorage.readJSON(todayFoodLogKey, []);
 
     const hasYogurtRoutine = todayLog.some(item => item?.name === "Γιαούρτι 2% + Whey (Ρουτίνα)");
     const hasEggRoutine = todayLog.some(item => item?.name === "3 Αυγά (Ρουτίνα)");

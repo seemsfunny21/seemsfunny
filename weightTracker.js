@@ -34,7 +34,7 @@ window.PegasusWeight = {
         const now = new Date();
         const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-        let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+        let history = window.PegasusSafeStorage.readJSON(HISTORY_KEY, {});
         history[dateKey] = weight;
 
         // Αποθήκευση τοπικά μέσω Manifest Keys
@@ -62,7 +62,7 @@ window.PegasusWeight = {
 
     // 2. Υπολογισμός μέσου όρου με Χρονολογική Ταξινόμηση
     getWeeklyAverage: function() {
-        const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+        const history = window.PegasusSafeStorage.readJSON(HISTORY_KEY, {});
 
         const sortedKeys = Object.keys(history).sort();
         if (sortedKeys.length === 0) return null;
@@ -80,7 +80,7 @@ window.PegasusWeight = {
         const display = document.getElementById('mobileWeightAvg') || document.getElementById('weeklyWeightAvg');
         const inputEl = document.getElementById('mobileWeightInput') || document.getElementById('userWeightInput');
 
-        const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+        const history = window.PegasusSafeStorage.readJSON(HISTORY_KEY, {});
         const sortedKeys = Object.keys(history).sort();
 
         // Ενημέρωση ένδειξης Μέσου Όρου

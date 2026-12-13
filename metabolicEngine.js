@@ -134,7 +134,7 @@ const PegasusMetabolic = {
         // derive the same value from today's cardio entries.
         let historyValue = 0;
         try {
-            const cardioHistory = JSON.parse(localStorage.getItem("pegasus_cardio_history") || "[]");
+            const cardioHistory = window.PegasusSafeStorage.readJSON("pegasus_cardio_history", []);
             if (Array.isArray(cardioHistory)) {
                 const aliasSet = new Set(aliases);
                 cardioHistory.forEach(entry => {
@@ -167,7 +167,7 @@ const PegasusMetabolic = {
 
         let historyValue = 0;
         try {
-            const history = JSON.parse(localStorage.getItem(keys.workoutBurnHistory || "pegasus_workout_kcal_history") || "[]");
+            const history = window.PegasusSafeStorage.readJSON(keys.workoutBurnHistory || "pegasus_workout_kcal_history", []);
             if (Array.isArray(history)) {
                 const aliasSet = new Set(aliases.map(String));
                 history.forEach(entry => {
@@ -422,8 +422,8 @@ const PegasusMetabolic = {
 
         if (currentBurn <= 100) return;
 
-        let history = JSON.parse(localStorage.getItem(keys.calendarHistory) || "{}");
-        let workouts = JSON.parse(localStorage.getItem(keys.workoutDone) || "{}");
+        let history = window.PegasusSafeStorage.readJSON(keys.calendarHistory, {});
+        let workouts = window.PegasusSafeStorage.readJSON(keys.workoutDone, {});
 
         history[todayDate] = {
             status: "completed",

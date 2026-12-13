@@ -8,7 +8,7 @@
 var M = M || window.PegasusManifest;
 
 window.PegasusTracer = {
-    logs: JSON.parse(localStorage.getItem("pegasus_command_trace") || "[]"),
+    logs: window.PegasusSafeStorage.readJSON("pegasus_command_trace", []),
 
     log: function(btnId, step, status, details = "") {
         const entry = {
@@ -53,7 +53,7 @@ window.PegasusLogger = {
     log: function(message, type = "ERROR") {
         const key = this.CONFIG.getKey();
         try {
-            let logs = JSON.parse(localStorage.getItem(key) || "[]");
+            let logs = window.PegasusSafeStorage.readJSON(key, []);
             const entry = {
                 timestamp: new Date().toLocaleString('el-GR'),
                 type: type,
@@ -72,7 +72,7 @@ window.PegasusLogger = {
     },
 
     getLogs: function() {
-        return JSON.parse(localStorage.getItem(this.CONFIG.getKey()) || "[]");
+        return window.PegasusSafeStorage.readJSON(this.CONFIG.getKey(), []);
     }
 };
 

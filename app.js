@@ -115,7 +115,7 @@ function readPegasusExerciseDone(dailyProg, day, index, name) {
 function writePegasusExerciseDone(exNode, name, index, done) {
     const todayStr = window.getPegasusLocalDateKey();
     let dailyProg = {};
-    try { dailyProg = JSON.parse(localStorage.getItem('pegasus_daily_progress') || '{}') || {}; }
+    try { dailyProg = window.PegasusSafeStorage.readJSON('pegasus_daily_progress', {}) || {}; }
     catch (e) { dailyProg = {}; }
     if (dailyProg.date !== todayStr || !dailyProg.exercises || typeof dailyProg.exercises !== 'object') {
         dailyProg = { date: todayStr, exercises: {} };
@@ -257,7 +257,7 @@ window.getPegasusTodayCardioOffset = function() {
 
     let historyValue = 0;
     try {
-        const history = JSON.parse(localStorage.getItem("pegasus_cardio_history") || "[]");
+        const history = window.PegasusSafeStorage.readJSON("pegasus_cardio_history", []);
         const aliasSet = new Set(aliases);
         if (Array.isArray(history)) {
             history.forEach(entry => {
@@ -290,7 +290,7 @@ window.getPegasusWorkoutKcalForDate = function(dateStr) {
 
     let historyValue = 0;
     try {
-        const history = JSON.parse(localStorage.getItem("pegasus_workout_kcal_history") || "[]");
+        const history = window.PegasusSafeStorage.readJSON("pegasus_workout_kcal_history", []);
         const aliasSet = new Set(aliases.map(String));
         if (Array.isArray(history)) {
             history.forEach(entry => {
@@ -347,7 +347,7 @@ window.recordPegasusWorkoutBurn = function(kcal, dateObj) {
     aliases.forEach(alias => prefixes.forEach(prefix => localStorage.setItem(prefix + alias, String(next))));
 
     let history = [];
-    try { history = JSON.parse(localStorage.getItem("pegasus_workout_kcal_history") || "[]"); }
+    try { history = window.PegasusSafeStorage.readJSON("pegasus_workout_kcal_history", []); }
     catch (e) { history = []; }
     if (!Array.isArray(history)) history = [];
     history.unshift({
@@ -1219,7 +1219,7 @@ window.applyPegasusCustomExerciseOrder = function(day, workoutList) {
     let localSaved = null;
     try {
         const dayKey = window.getPegasusOrderDayKey(cleanDay);
-        localSaved = dayKey ? JSON.parse(localStorage.getItem(dayKey) || "null") : null;
+        localSaved = dayKey ? window.PegasusSafeStorage.readJSON(dayKey, null) : null;
     } catch (_) {
         localSaved = null;
     }
@@ -2018,7 +2018,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
     });
 
     const state = {
-        version: '321',
+        version: '322',
         started: false,
         completed: false,
         percent: 0,
@@ -2028,7 +2028,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
         skipped: 0,
         bytes: 0,
         readyPromise,
-        readyKey: 'pegasus_permanent_assets_ready_v321',
+        readyKey: 'pegasus_permanent_assets_ready_v322',
 
         getReadyMarker() {
             try {
@@ -2099,7 +2099,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
                 './foodRegistry.js', './slotRegistry.js', './dietAdvisor.js', './dietVariation.js', './extensions.js',
                 './ems.js', './cardio.js', './calendar.js', './gallery.js', './partner.js', './achievements.js',
                 './dragDrop.js', './reporting.js', './metabolicEngine.js', './weightTracker.js', './app.js', './debug.js',
-                './auditUI.js', './aiHandler.js', './mobile/mobile.html',
+                './auditUI.js', './manifest.webmanifest', './mobile/mobile.html',
                 './mobile/style.css', './mobile/diet-mobile.js', './mobile/cardio-mobile.js', './mobile/profile-mobile.js',
                 './mobile/car-mobile.js', './mobile/parking-mobile.js', './mobile/inventory-mobile.js', './mobile/ems-mobile.js',
                 './mobile/supplies-mobile.js', './mobile/finance-mobile.js', './mobile/social-mobile.js', './mobile/movies-mobile.js',
@@ -2108,7 +2108,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
             ];
 
             const all = Array.from(new Set([...staticUrls, ...urls]));
-            const cache = await caches.open('pegasus-permanent-local-v321-page-fallback');
+            const cache = await caches.open('pegasus-permanent-local-v322-page-fallback');
             let done = 0;
             let ok = 0;
             let skipped = 0;
@@ -2173,7 +2173,7 @@ window.PegasusPermanentStorage = window.PegasusPermanentStorage || (() => {
                     }
 
                     const swPath = window.location.pathname.includes('/mobile/') ? '../sw.js' : './sw.js';
-                    await navigator.serviceWorker.register(`${swPath}?v=3.36.321.1`);
+                    await navigator.serviceWorker.register(`${swPath}?v=3.36.322`);
                     const registration = await navigator.serviceWorker.ready;
                     const target = navigator.serviceWorker.controller || registration.active || registration.waiting || registration.installing;
 
@@ -2420,7 +2420,7 @@ async function readPegasusCachedVideo(cleanSrc) {
     if (!('caches' in window)) return null;
     const url = new URL(cleanSrc, window.location.href).href;
     const names = await caches.keys();
-    const current = 'pegasus-permanent-local-v321';
+    const current = 'pegasus-permanent-local-v322';
     const ordered = [current, ...names.filter(name => name !== current && name.startsWith('pegasus-permanent-local-'))];
     for (const name of ordered) {
         if (!names.includes(name)) continue;
@@ -2506,7 +2506,7 @@ function waitForPegasusVideo(src, vid, label) {
                             blob = downloaded;
                             if ('caches' in window) {
                                 try {
-                                    const cache = await caches.open('pegasus-permanent-local-v321');
+                                    const cache = await caches.open('pegasus-permanent-local-v322');
                                     await cache.put(url, new Response(blob, { headers: { 'Content-Type': blob.type, 'Content-Length': String(blob.size) } }));
                                 } catch (_) {}
                             }
@@ -2985,7 +2985,7 @@ window.logPegasusSet = function(exName, absoluteDone = null) {
 
     const safeRead = (key, fallback) => {
         try {
-            const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+            const parsed = window.PegasusSafeStorage.readJSON(key, null);
             return parsed && typeof parsed === 'object' ? parsed : fallback;
         } catch (e) {
             return fallback;
@@ -3108,7 +3108,7 @@ window.logPegasusSet = function(exName, absoluteDone = null) {
 
     function safeObject(key, fallback) {
         try {
-            const parsed = JSON.parse(localStorage.getItem(key) || "null");
+            const parsed = window.PegasusSafeStorage.readJSON(key, null);
             return parsed && typeof parsed === "object" ? parsed : fallback;
         } catch (e) {
             return fallback;

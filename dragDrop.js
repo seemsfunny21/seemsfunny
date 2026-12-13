@@ -118,7 +118,7 @@ const PegasusUI = {
         this.panels.forEach(panelId => {
             const panel = document.getElementById(panelId);
             if (!panel) return;
-            const savedPos = JSON.parse(localStorage.getItem(`pegasus_pos_${panelId}`));
+            const savedPos = window.PegasusSafeStorage.readJSON(`pegasus_pos_${panelId}`, null);
 
             if (savedPos) {
                 Object.assign(panel.style, { transform: "none", margin: "0", position: "fixed", top: savedPos.top, left: savedPos.left, right: "auto", bottom: "auto" });

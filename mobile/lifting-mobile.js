@@ -819,7 +819,7 @@
                     <b style="color:var(--main); font-size:12px;">${escapeHtml(getTranslatedExerciseName(l.exercise))}</b>
                     <small style="color:var(--muted); font-size:9px;">${escapeHtml(l.weight)}kg × ${escapeHtml(l.reps)} reps</small>
                 </span>
-                <button onclick="window.PegasusLifting.deleteSet('${escapeHtml(l.id)}')" style="background:transparent; color:#ff4b4b; border:1px solid #ff4b4b; border-radius:8px; padding:5px 7px; font-size:10px;">Διαγρ.</button>
+                <button onclick="window.PegasusLifting.deleteSet(${escapeHtml(JSON.stringify(String(l.id ?? '')))})" style="background:transparent; color:#ff4b4b; border:1px solid #ff4b4b; border-radius:8px; padding:5px 7px; font-size:10px;">Διαγρ.</button>
             </div>
         `).join('') : `<div style="color:var(--muted); font-size:11px; text-align:center; padding:10px;">Δεν έχεις χειροκίνητη καταγραφή σήμερα.</div>`;
 

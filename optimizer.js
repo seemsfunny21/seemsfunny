@@ -33,7 +33,7 @@ window.PegasusOptimizer = {
     getProgressSnapshot: function() {
         const historyKey = M?.workout?.weekly_history || 'pegasus_weekly_history';
         try {
-            const parsed = JSON.parse(localStorage.getItem(historyKey) || "{}");
+            const parsed = window.PegasusSafeStorage.readJSON(historyKey, {});
             return (parsed && typeof parsed === "object") ? parsed : {};
         } catch (e) {
             return {};

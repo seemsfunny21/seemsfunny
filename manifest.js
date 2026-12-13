@@ -13,6 +13,7 @@ window.PegasusSafeStorage = window.PegasusSafeStorage || {
             const raw = localStorage.getItem(key);
             if (raw == null || raw === '') return fallback;
             const parsed = JSON.parse(raw);
+            if (fallback === null) return parsed;
             if (parsed === null || typeof parsed !== typeof fallback ||
                 (Array.isArray(parsed) !== Array.isArray(fallback))) {
                 return fallback;
@@ -47,6 +48,21 @@ window.PegasusSafeStorage = window.PegasusSafeStorage || {
             console.error('PEGASUS: JSON serialization failed:', key, error?.message || error);
             return false;
         }
+    }
+};
+
+/* Shared HTML/JS-string escaping for desktop and mobile modules.
+   escapeJsString returns a quoted, attribute-safe JS string literal for
+   inline handlers, so normal ids behave exactly as before while quotes,
+   angle brackets and backslashes in stored data cannot break out. */
+window.PegasusMobileSafe = window.PegasusMobileSafe || {
+    escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    },
+    escapeJsString(value) {
+        return window.PegasusMobileSafe.escapeHtml(JSON.stringify(String(value ?? '')));
     }
 };
 
@@ -294,7 +310,7 @@ window.enforcePegasusMondayWeeklyReset = function(options = {}) {
     const freshHistory = { "Στήθος": 0, "Πλάτη": 0, "Πόδια": 0, "Χέρια": 0, "Ώμοι": 0, "Κορμός": 0 };
     const safeRead = (key, fallback) => {
         try {
-            const data = JSON.parse(localStorage.getItem(key) || 'null');
+            const data = window.PegasusSafeStorage.readJSON(key, null);
             return data && typeof data === 'object' ? data : fallback;
         } catch (_) { return fallback; }
     };

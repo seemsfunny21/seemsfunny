@@ -393,7 +393,7 @@ window.PegasusDiet = {
         this.applyInventoryImpact(cleanName);
 
         if (cleanName.includes("(Κούκι)")) {
-            let agreementLog = JSON.parse(localStorage.getItem('kouki_agreement_log') || "[]");
+            let agreementLog = window.PegasusSafeStorage.readJSON('kouki_agreement_log', []);
             agreementLog.push({
                 date: this.getStrictDateStr(),
                 food: cleanName
@@ -432,7 +432,7 @@ window.PegasusDiet = {
 
         container.dataset.expanded = "false";
         const advice = window.PegasusDietAdvisor.analyzeAndRecommend();
-        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? ''));
+        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
         const insights = advice.historyInsights || {};
         const historyDays = Number(advice?.history?.days || 14);
         const getOptionMacros = (opt) => {
@@ -533,7 +533,7 @@ window.PegasusDiet = {
     },
 
     showSearchMessage: function(resBox, message) {
-        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? ''));
+        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
         resBox.innerHTML = `<div class="search-item search-item-empty"><span class="search-item-name">${esc(message)}</span></div>`;
         resBox.classList.add("is-visible");
         resBox.style.display = "block";
@@ -542,7 +542,7 @@ window.PegasusDiet = {
     handleSearch: function(term) {
         const resBox = document.getElementById("searchSuggestions");
         const fNameInput = document.getElementById("fName");
-        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? ''));
+        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
         const rawTerm = String(term || '').trim();
         const searchTerm = this.normalizeSearchText(rawTerm);
 
@@ -606,7 +606,7 @@ window.PegasusDiet = {
         const targetDate = new Date();
         const greekDays = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
         const targetDayName = greekDays[targetDate.getDay()];
-        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? ''));
+        const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
 
         const daysMap = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
         const targetDayKey = daysMap[targetDate.getDay()];
@@ -704,7 +704,7 @@ window.PegasusDiet = {
 
         const listDisplay = document.getElementById("foodHistoryList");
         if (listDisplay) {
-            const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? ''));
+            const esc = window.PegasusMobileSafe?.escapeHtml || (v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
             listDisplay.innerHTML = log.map((i, idx) => `
                 <div class="log-item">
                     <button class="btn-del" onclick="window.PegasusDiet.delete(${idx})">✕</button>

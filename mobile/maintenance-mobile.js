@@ -30,7 +30,7 @@
                 return;
             }
 
-            let tasks = JSON.parse(localStorage.getItem(MAINTENANCE_DATA_KEY)) || [];
+            let tasks = window.PegasusSafeStorage.readJSON(MAINTENANCE_DATA_KEY, []);
 
             const newEntry = {
                 id: 'maint_' + Date.now(),
@@ -47,7 +47,7 @@
         },
 
         resetTask: function(id) {
-            let tasks = JSON.parse(localStorage.getItem(MAINTENANCE_DATA_KEY)) || [];
+            let tasks = window.PegasusSafeStorage.readJSON(MAINTENANCE_DATA_KEY, []);
             const idx = tasks.findIndex(t => t.id === id);
             if (idx === -1) return;
 
@@ -57,7 +57,7 @@
 
         deleteTask: function(id) {
             if(confirm('Οριστική διαγραφή αυτού του καθήκοντος;')) {
-                let tasks = JSON.parse(localStorage.getItem(MAINTENANCE_DATA_KEY)) || [];
+                let tasks = window.PegasusSafeStorage.readJSON(MAINTENANCE_DATA_KEY, []);
                 tasks = tasks.filter(t => t.id !== id);
                 this.saveAndRender(tasks);
             }
@@ -103,7 +103,7 @@
         const container = document.getElementById('maint-content');
         if (!container) return;
 
-        const tasks = JSON.parse(localStorage.getItem(MAINTENANCE_DATA_KEY)) || [];
+        const tasks = window.PegasusSafeStorage.readJSON(MAINTENANCE_DATA_KEY, []);
 
         // 🚀 ΝΕΑ ΛΟΓΙΚΗ: Ημερολογιακός Υπολογισμός (Μεσάνυχτα)
         const now = new Date();

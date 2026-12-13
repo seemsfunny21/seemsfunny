@@ -48,7 +48,7 @@
 
     function readTransactions() {
         try {
-            const data = JSON.parse(localStorage.getItem(FINANCE_DATA_KEY) || '[]');
+            const data = window.PegasusSafeStorage.readJSON(FINANCE_DATA_KEY, []);
             return Array.isArray(data) ? data : [];
         } catch (_) {
             return [];

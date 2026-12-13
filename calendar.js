@@ -44,7 +44,7 @@ window.selectedCalendarDate = null;
         // Backfill old cardio entries so previous rides also receive the new orange color.
         try {
             const historyKey = M?.workout?.cardio_history || "pegasus_cardio_history";
-            const history = JSON.parse(localStorage.getItem(historyKey) || "[]");
+            const history = window.PegasusSafeStorage.readJSON(historyKey, []);
             if (Array.isArray(history)) {
                 history.forEach(entry => {
                     const iso = [entry?.isoDate, entry?.dateKey, entry?.workoutKey, entry?.compactDate, entry?.date]
@@ -74,7 +74,7 @@ window.renderCalendar = function() {
     const doneKey = M?.workout?.done || "pegasus_workouts_done";
     let strengthData = {};
     try {
-        const parsed = JSON.parse(localStorage.getItem(doneKey) || "{}");
+        const parsed = window.PegasusSafeStorage.readJSON(doneKey, {});
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) strengthData = parsed;
     } catch (_) {}
 

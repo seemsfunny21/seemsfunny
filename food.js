@@ -145,7 +145,7 @@ function getCardioOffsetForDate(dateObj) {
 
     let historyValue = 0;
     try {
-        const history = JSON.parse(localStorage.getItem("pegasus_cardio_history") || "[]");
+        const history = window.PegasusSafeStorage.readJSON("pegasus_cardio_history", []);
         if (Array.isArray(history)) {
             const aliasSet = new Set(aliases);
             history.forEach(entry => {
@@ -267,7 +267,7 @@ window.updateFoodUI = function() {
 
     const logPrefix = M?.nutrition?.log_prefix || "food_log_";
     const logKey = logPrefix + dateStr;
-    const foodLog = JSON.parse(localStorage.getItem(logKey) || "[]");
+    const foodLog = window.PegasusSafeStorage.readJSON(logKey, []);
 
     const listContainer = document.getElementById('todayFoodList');
     if (!listContainer) return;
@@ -368,7 +368,7 @@ window.addFoodItem = function(name, kcal, protein) {
     const dateStr = window.getStrictDateStr();
     const logPrefix = M?.nutrition?.log_prefix || "food_log_";
     const logKey = logPrefix + dateStr;
-    let foodLog = JSON.parse(localStorage.getItem(logKey) || "[]");
+    let foodLog = window.PegasusSafeStorage.readJSON(logKey, []);
 
     const routineDedupe = window.dedupePegasusRoutineLog(foodLog);
     foodLog = routineDedupe.cleaned;
@@ -419,7 +419,7 @@ window.deleteFoodItem = function(index) {
     const logPrefix = M?.nutrition?.log_prefix || "food_log_";
     const logKey = logPrefix + dateStr;
 
-    let foodLog = JSON.parse(localStorage.getItem(logKey) || "[]");
+    let foodLog = window.PegasusSafeStorage.readJSON(logKey, []);
     const removedItem = foodLog.splice(index, 1)[0];
 
     if (removedItem?.name) {
@@ -554,7 +554,7 @@ window.addQuickFood = function(name, kcal, protein) {
 window.filterLibrary = function() {
     const searchTerm = document.getElementById('librarySearch')?.value.toLowerCase() || "";
     const libKey = M?.diet?.foodLibrary || "pegasus_food_library";
-    const library = JSON.parse(localStorage.getItem(libKey) || "[]");
+    const library = window.PegasusSafeStorage.readJSON(libKey, []);
 
     const libContainer = document.getElementById('libraryFoodList');
     if (!libContainer) return;
@@ -599,7 +599,7 @@ window.filterLibrary = function() {
 
 window.addToLibrary = function(name, kcal, protein) {
     const libKey = M?.diet?.foodLibrary || "pegasus_food_library";
-    let library = JSON.parse(localStorage.getItem(libKey) || "[]");
+    let library = window.PegasusSafeStorage.readJSON(libKey, []);
 
     if (!library.some(item => item.name.toLowerCase() === name.toLowerCase())) {
         library.push({
@@ -613,7 +613,7 @@ window.addToLibrary = function(name, kcal, protein) {
 
 window.removeFromLibrary = function(name) {
     const libKey = M?.diet?.foodLibrary || "pegasus_food_library";
-    let library = JSON.parse(localStorage.getItem(libKey) || "[]");
+    let library = window.PegasusSafeStorage.readJSON(libKey, []);
 
     library = library.filter(item => item.name !== name);
     localStorage.setItem(libKey, JSON.stringify(library));

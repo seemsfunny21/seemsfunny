@@ -5,7 +5,7 @@
    Status: FINAL STABLE | ZERO WARMUP FALLBACK | FULL PROGRESS BRIDGE
    ========================================================================== */
 
-const PEGASUS_STORAGE_VERSION = '321';
+const PEGASUS_STORAGE_VERSION = '322';
 const CACHE_NAME = `pegasus-permanent-local-v${PEGASUS_STORAGE_VERSION}`;
 const CACHE_META_URL = './__pegasus_permanent_cache_meta__.json';
 
@@ -14,6 +14,7 @@ const ASSETS_TO_CACHE = [
     './index.html',
     './style.css?v=center-20261204',
     './manifest.js',
+    './manifest.webmanifest',
     './dialogs.js',
     './i18n.js',
     './data.js',
@@ -46,7 +47,6 @@ const ASSETS_TO_CACHE = [
     './app.js',
     './debug.js',
     './auditUI.js',
-    './aiHandler.js',
     './mobile/mobile.html',
     './mobile/style.css',
     './mobile/pegasus-hero.webp',
