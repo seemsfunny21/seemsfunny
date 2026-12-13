@@ -155,7 +155,7 @@ window.setPegasusPlan = function(planKey) {
 
     try {
         const settingsKey = window.PegasusManifest?.settings?.main || 'pegasus_settings';
-        const settings = JSON.parse(localStorage.getItem(settingsKey) || '{}');
+        const settings = window.PegasusSafeStorage.readJSON(settingsKey, {});
         settings.activeSplit = nextPlan;
         localStorage.setItem(settingsKey, JSON.stringify(settings));
     } catch (e) {
@@ -523,7 +523,7 @@ window.getDynamicTargets = function() {
     const fallbackTargets = { "Στήθος": 11, "Πλάτη": 14, "Ώμοι": 2, "Χέρια": 8, "Πόδια": 3, "Κορμός": 11 };
     try {
         const key = window.PegasusManifest?.workout?.muscleTargets || "pegasus_muscle_targets";
-        const stored = JSON.parse(localStorage.getItem(key) || "null");
+        const stored = window.PegasusSafeStorage.readJSON(key, null);
         return stored && typeof stored === "object" ? { ...fallbackTargets, ...stored } : fallbackTargets;
     } catch (e) {
         return fallbackTargets;

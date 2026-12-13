@@ -9,10 +9,10 @@
             const now = Date.now();
             const oneDay = 24 * 60 * 60 * 1000;
 
-            const supplies = JSON.parse(localStorage.getItem('pegasus_supplies_v1')) || [];
-            const maint = JSON.parse(localStorage.getItem('pegasus_maintenance_v1')) || [];
-            const bio = JSON.parse(localStorage.getItem('pegasus_biometrics_v1')) || [];
-            const missions = JSON.parse(localStorage.getItem('pegasus_missions_v1')) || [];
+            const supplies = window.PegasusSafeStorage.readJSON('pegasus_supplies_v1', []);
+            const maint = window.PegasusSafeStorage.readJSON('pegasus_maintenance_v1', []);
+            const bio = window.PegasusSafeStorage.readJSON('pegasus_biometrics_v1', []);
+            const missions = window.PegasusSafeStorage.readJSON('pegasus_missions_v1', []);
 
             // --- 1. ΥΠΝΟΣ & ΣΤΟΧΟΙ (🟢 / 🟠 / 🔴) ---
             let sleep = 0; if (bio.length > 0) sleep = bio[0].sleep;

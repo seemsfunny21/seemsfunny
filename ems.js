@@ -79,9 +79,9 @@ window.saveEMSFinal = async function() {
     const workoutsDoneKey = M?.workout?.done || "pegasus_workouts_done";
 
     // 1. Πίστωση Σετ (EMS Full Body: +6 σε κάθε βασική ομάδα)
-    let weeklyStats = JSON.parse(localStorage.getItem(weeklyKey)) || {
+    let weeklyStats = window.PegasusSafeStorage.readJSON(weeklyKey, {
         "Στήθος": 0, "Πλάτη": 0, "Πόδια": 0, "Χέρια": 0, "Ώμοι": 0, "Κορμός": 0
-    };
+    });
     const groups = ["Στήθος", "Πλάτη", "Πόδια", "Χέρια", "Ώμοι", "Κορμός"];
     groups.forEach(group => {
         weeklyStats[group] = (weeklyStats[group] || 0) + 6;
@@ -93,7 +93,7 @@ window.saveEMSFinal = async function() {
     localStorage.setItem(weeklyKcalKey, (currentWeeklyKcal + kcal).toFixed(1));
 
     // 3. Καταγραφή στο Calendar (Marking Wednesday as Green)
-    let workoutsDone = JSON.parse(localStorage.getItem(workoutsDoneKey) || "{}");
+    let workoutsDone = window.PegasusSafeStorage.readJSON(workoutsDoneKey, {});
     workoutsDone[dateStr] = true;
     localStorage.setItem(workoutsDoneKey, JSON.stringify(workoutsDone));
 

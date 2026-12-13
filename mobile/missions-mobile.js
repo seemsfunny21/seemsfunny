@@ -24,7 +24,7 @@
             // Αν η ημερομηνία άλλαξε, μηδενίζουμε τις αποστολές για τη νέα μέρα
             if (lastSavedDate !== today) {
                 console.log("🎯 MISSIONS: New day detected. Resetting progress...");
-                let missions = JSON.parse(localStorage.getItem(MISSIONS_DATA_KEY)) || [];
+                let missions = window.PegasusSafeStorage.readJSON(MISSIONS_DATA_KEY, []);
                 missions.forEach(m => m.completed = false);
 
                 localStorage.setItem(MISSIONS_DATA_KEY, JSON.stringify(missions));
@@ -33,7 +33,7 @@
         },
 
         toggleMission: function(id) {
-            let missions = JSON.parse(localStorage.getItem(MISSIONS_DATA_KEY)) || [];
+            let missions = window.PegasusSafeStorage.readJSON(MISSIONS_DATA_KEY, []);
             const idx = missions.findIndex(m => m.id === id);
             if (idx === -1) return;
 
@@ -66,7 +66,7 @@
                 return;
             }
 
-            let missions = JSON.parse(localStorage.getItem(MISSIONS_DATA_KEY)) || [];
+            let missions = window.PegasusSafeStorage.readJSON(MISSIONS_DATA_KEY, []);
 
             const newEntry = {
                 id: 'mis_' + Date.now(),
@@ -83,7 +83,7 @@
 
         deleteMission: function(id) {
             if(confirm('Διαγραφή αυτού του Ημερήσιου Στόχου;')) {
-                let missions = JSON.parse(localStorage.getItem(MISSIONS_DATA_KEY)) || [];
+                let missions = window.PegasusSafeStorage.readJSON(MISSIONS_DATA_KEY, []);
                 missions = missions.filter(m => m.id !== id);
                 this.saveAndRender(missions);
             }
@@ -143,7 +143,7 @@
 
         window.PegasusMissions.checkDailyReset();
 
-        const missions = JSON.parse(localStorage.getItem(MISSIONS_DATA_KEY)) || [];
+        const missions = window.PegasusSafeStorage.readJSON(MISSIONS_DATA_KEY, []);
 
         if (dateTxt) dateTxt.textContent = getStrictDateStr();
 

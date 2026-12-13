@@ -49,7 +49,7 @@
 
     function readHistory() {
         try {
-            const parsed = JSON.parse(localStorage.getItem('pegasus_cardio_history') || '[]');
+            const parsed = window.PegasusSafeStorage.readJSON('pegasus_cardio_history', []);
             return Array.isArray(parsed) ? parsed : [];
         } catch (e) {
             return [];
@@ -132,7 +132,7 @@
                     : 0;
 
                 if (credit > 0) {
-                    let history = JSON.parse(localStorage.getItem('pegasus_weekly_history') || '{}');
+                    let history = window.PegasusSafeStorage.readJSON('pegasus_weekly_history', {});
                     if (!history || typeof history !== 'object') history = {};
                     const currentLegSets = Math.max(0, parseInt(history['Πόδια'] || 0, 10));
                     history['Πόδια'] = currentLegSets + credit;
@@ -146,7 +146,7 @@
                         catch (e) { console.warn('⚠️ PEGASUS BRAIN: mobile cycling carry-over skipped.', e); }
                     }
 
-                    let stats = JSON.parse(localStorage.getItem('pegasus_stats') || '{}');
+                    let stats = window.PegasusSafeStorage.readJSON('pegasus_stats', {});
                     if (!stats || typeof stats !== 'object') stats = {};
                     if (typeof stats.totalSets !== 'number') stats.totalSets = 0;
                     if (!stats.exerciseHistory || typeof stats.exerciseHistory !== 'object') stats.exerciseHistory = {};
@@ -212,7 +212,7 @@
                     const cyclingDoneKey = 'pegasus_cycling_done';
                     let cyclingData = {};
                     try {
-                        const parsed = JSON.parse(localStorage.getItem(cyclingDoneKey) || '{}');
+                        const parsed = window.PegasusSafeStorage.readJSON(cyclingDoneKey, {});
                         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) cyclingData = parsed;
                     } catch (_) {}
                     cyclingData[date.iso] = true;

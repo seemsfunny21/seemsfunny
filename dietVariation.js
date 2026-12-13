@@ -29,7 +29,7 @@
     function getFoodLogByDate(dateStr) {
         const prefix = window.PegasusManifest?.nutrition?.log_prefix || 'food_log_';
         try {
-            const parsed = JSON.parse(localStorage.getItem(prefix + dateStr) || '[]');
+            const parsed = window.PegasusSafeStorage.readJSON(prefix + dateStr, []);
             return Array.isArray(parsed) ? parsed : [];
         } catch (_) { return []; }
     }
@@ -64,7 +64,7 @@
     }
 
     function readPrefs() {
-        try { const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); return parsed && typeof parsed === 'object' ? parsed : {}; }
+        try { const parsed = window.PegasusSafeStorage.readJSON(PREFS_KEY, {}); return parsed && typeof parsed === 'object' ? parsed : {}; }
         catch (_) { return {}; }
     }
     function writePrefs(prefs) { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); return true; } catch (_) { return false; } }

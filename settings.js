@@ -48,7 +48,7 @@ function migratePegasus211MuscleTargets() {
 
     let current = null;
     try {
-        current = JSON.parse(localStorage.getItem(key) || "null");
+        current = window.PegasusSafeStorage.readJSON(key, null);
     } catch (e) {
         current = null;
     }

@@ -68,7 +68,7 @@ window.togglePartnerMode = function() {
 // 2. Αποθήκευση ΟΝΟΜΑΤΟΣ ΣΕ ΕΙΔΙΚΗ ΛΙΣΤΑ
 window.savePartnerNameToList = function(name) {
   const listKey = M?.workout?.partnersList || "pegasus_partners_list";
-let list = JSON.parse(localStorage.getItem(listKey) || "[]");
+let list = window.PegasusSafeStorage.readJSON(listKey, []);
     if (!list.includes(name)) {
         list.push(name);
      localStorage.setItem(listKey, JSON.stringify(list));
@@ -90,7 +90,7 @@ window.updatePartnerDatalist = function() {
 
     // Φίλτρο Α: Από την ειδική λίστα ονομάτων (Μπλοκάρει Λατινικά & Ελληνικά)
     const listKey = M?.workout?.partnersList || "pegasus_partners_list";
-let list = JSON.parse(localStorage.getItem(listKey) || "[]");
+let list = window.PegasusSafeStorage.readJSON(listKey, []);
     list.forEach(n => {
         if(n !== "ZZ" && n !== "ANGELOS" && n !== "ΑΓΓΕΛΟΣ") partnerNames.add(n);
     });

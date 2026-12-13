@@ -172,7 +172,7 @@ async function main() {
     check('service worker references only existing app shell files',()=>{
         const part=sw.slice(sw.indexOf('const ASSETS_TO_CACHE = ['),sw.indexOf('];',sw.indexOf('const ASSETS_TO_CACHE = [')));
         const list=[...part.matchAll(/['"]\.\/([^'"]+)['"]/g)].map(m=>m[1]);
-        for(const file of list) assert.ok(fs.existsSync(path.join(ROOT,file)),'missing shell: '+file);
+        for(const file of list) assert.ok(fs.existsSync(path.join(ROOT,file.split('?')[0])),'missing shell: '+file);
     });
     const pairSection = i18n.slice(i18n.indexOf('const exercisePairs = ['),i18n.indexOf('];',i18n.indexOf('const exercisePairs = [')));
     const translated = [...pairSection.matchAll(/\[\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\]/g)].map(x=>x[2]);
@@ -291,12 +291,12 @@ async function main() {
     check('close-grip uses its dedicated video with a tested fallback', () => {
         assert.ok(mapPart.includes('"Lat Pulldowns Close": "latpulldownsclose"'));
         assert.ok(app.includes('function fallbackPegasusCloseVideo('));
-        assert.ok(app.includes('monitorPegasusCloseVideo(vid, newSrc, label)'));
+        assert.ok(app.includes('monitorPegasusCloseVideo(vid, src, label)'));
         assert.ok(app.includes("const fallback = 'videos/latpulldowns.mp4'"));
     });
     check('close-grip fallback is activated only if decoding fails or times out', () => {
         const start=app.indexOf('function getPegasusPlayableVideoSrc(');
-        const end=app.indexOf('function loadPegasusVideoCandidate(', start);
+        const end=app.indexOf('function attachPegasusVideoReadyHandlers(', start);
         assert.ok(start>=0 && end>start);
         const timers=[];
         const win={};
@@ -304,6 +304,8 @@ async function main() {
             window:win,
             console:{warn(){}},
             normalizePegasusVideoSrc:s=>s,
+            getPegasusSelectedVideoSrc:vid=>vid.src,
+            loadPegasusVideoLocalFirst:async(vid,src)=>{vid.src=src;vid.load();},
             stopPegasusVideoWaiter(){},
             markPegasusVideoActuallyReady(){},
             setTimeout:fn=>{timers.push(fn);return timers.length;}
@@ -420,8 +422,12 @@ async function main() {
         vm.createContext(context);vm.runInContext(sw,context);
         vm.runInContext("cacheOnePermanentAsset=async()=>({ok:false,skipped:true,size:0});",context);
         await vm.runInContext("runPermanentLocalDownload()",context);
-        const marked=[...cached.keys()].some(x=>x.includes('__pegasus_permanent_cache_meta__'));
-        assert.equal(marked,false,'Skipped assets must not report offline-ready metadata');
+        const metaKey=[...cached.keys()].find(x=>x.includes('__pegasus_permanent_cache_meta__'));
+        assert.ok(metaKey,'Partial audit metadata is persisted for the retry window');
+        const partialMeta=await cached.get(metaKey).clone().json();
+        assert.ok(partialMeta.skipped>0,'Skipped assets must not report offline-ready metadata');
+        assert.ok(partialMeta.ok<partialMeta.total,'Partial download must not look complete');
+        cached.delete(metaKey); // simulate the six-hour retry window having passed
         vm.runInContext("cacheOnePermanentAsset=async()=>({ok:true,cached:true,size:0});",context);
         await vm.runInContext("runPermanentLocalDownload()",context);
         assert.equal([...cached.keys()].some(x=>x.includes('__pegasus_permanent_cache_meta__')),true);

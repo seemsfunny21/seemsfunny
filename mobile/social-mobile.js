@@ -73,7 +73,7 @@
         // --- CORE LOGIC ---
         setRating: function(id, newRating) {
             if (!isUnlocked) return;
-            let entities = JSON.parse(localStorage.getItem(SOCIAL_DATA_KEY)) || [];
+            let entities = window.PegasusSafeStorage.readJSON(SOCIAL_DATA_KEY, []);
             const idx = entities.findIndex(e => e.id === id);
             if (idx === -1) return;
 
@@ -83,7 +83,7 @@
 
         editEntry: function(id) {
             if (!isUnlocked) return;
-            let entities = JSON.parse(localStorage.getItem(SOCIAL_DATA_KEY)) || [];
+            let entities = window.PegasusSafeStorage.readJSON(SOCIAL_DATA_KEY, []);
             const idx = entities.findIndex(e => e.id === id);
             if (idx === -1) return;
 
@@ -97,7 +97,7 @@
         deleteEntry: function(id) {
             if (!isUnlocked) return;
             if(confirm('Οριστική διαγραφή αυτής της εγγραφής;')) {
-                let entities = JSON.parse(localStorage.getItem(SOCIAL_DATA_KEY)) || [];
+                let entities = window.PegasusSafeStorage.readJSON(SOCIAL_DATA_KEY, []);
                 entities = entities.filter(e => e.id !== id);
                 this.saveAndRender(entities);
             }
@@ -131,7 +131,7 @@
             const name = document.getElementById('newSocialName').value;
             if(!name || name.trim() === '') return;
 
-            let entities = JSON.parse(localStorage.getItem(SOCIAL_DATA_KEY)) || [];
+            let entities = window.PegasusSafeStorage.readJSON(SOCIAL_DATA_KEY, []);
 
             const newEntry = {
                 id: 'soc_' + Date.now(),
@@ -222,7 +222,7 @@
         const container = document.getElementById('social-content');
         if (!container) return;
 
-        let entities = JSON.parse(localStorage.getItem(SOCIAL_DATA_KEY)) || [];
+        let entities = window.PegasusSafeStorage.readJSON(SOCIAL_DATA_KEY, []);
 
         if (currentSearchTerm !== "") {
             entities = entities.filter(item => item.name.toLowerCase().includes(currentSearchTerm));
@@ -297,7 +297,7 @@
                 let textCol = isActive ? '#000' : '#666';
                 let border = isActive ? 'none' : '1px solid #333';
                 scaleHtml += `
-                    <div onclick="window.PegasusSocial.setRating('${item.id}', ${i})"
+                    <div onclick="window.PegasusSocial.setRating(${window.PegasusMobileSafe.escapeJsString(item.id)}, ${i})"
                          style="flex: 1; height: 35px; display: flex; align-items: center; justify-content: center;
                                 background: ${bg}; color: ${textCol}; border: ${border}; border-radius: 6px;
                                 font-weight: 900; font-size: 14px; cursor: pointer; transition: 0.2s;">
@@ -320,11 +320,11 @@
                         </div>
 
                         <div style="display: flex; gap: 6px;">
-                            <button onclick="window.PegasusSocial.editEntry('${item.id}')"
+                            <button onclick="window.PegasusSocial.editEntry(${window.PegasusMobileSafe.escapeJsString(item.id)})"
                                     style="background: rgba(255,255,255,0.05); border: 1px solid #444; color: #ccc; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;">
                                 ⚙️
                             </button>
-                            <button onclick="window.PegasusSocial.deleteEntry('${item.id}')"
+                            <button onclick="window.PegasusSocial.deleteEntry(${window.PegasusMobileSafe.escapeJsString(item.id)})"
                                     style="background: rgba(255,68,68,0.1); border: 1px solid #ff4444; color: #ff4444; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;">
                                 🗑️
                             </button>

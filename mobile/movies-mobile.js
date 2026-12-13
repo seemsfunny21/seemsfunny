@@ -30,7 +30,7 @@
                 return;
             }
 
-            let movies = JSON.parse(localStorage.getItem(MOVIES_DATA_KEY)) || [];
+            let movies = window.PegasusSafeStorage.readJSON(MOVIES_DATA_KEY, []);
 
             const newEntry = {
                 id: 'mov_' + Date.now(),
@@ -48,7 +48,7 @@
         },
 
         evaluateMovie: function(id, evaluation) {
-            let movies = JSON.parse(localStorage.getItem(MOVIES_DATA_KEY)) || [];
+            let movies = window.PegasusSafeStorage.readJSON(MOVIES_DATA_KEY, []);
             const idx = movies.findIndex(m => m.id === id);
             if (idx === -1) return;
 
@@ -60,7 +60,7 @@
 
         deleteMovie: function(id) {
             if(confirm('Διαγραφή αυτής της ταινίας από τη βάση δεδομένων;')) {
-                let movies = JSON.parse(localStorage.getItem(MOVIES_DATA_KEY)) || [];
+                let movies = window.PegasusSafeStorage.readJSON(MOVIES_DATA_KEY, []);
                 movies = movies.filter(m => m.id !== id);
                 this.saveAndRender(movies);
             }
@@ -119,7 +119,7 @@ saveAndRender: function(data) {
         const historyContainer = document.getElementById('movies-history');
         if (!watchlistContainer || !historyContainer) return;
 
-        const movies = JSON.parse(localStorage.getItem(MOVIES_DATA_KEY)) || [];
+        const movies = window.PegasusSafeStorage.readJSON(MOVIES_DATA_KEY, []);
 
         let watchlistHtml = '';
         let historyHtml = '';
@@ -134,16 +134,16 @@ saveAndRender: function(data) {
                                 <div style="font-weight: 900; font-size: 16px; color: #fff;">${movie.title}</div>
                                 <div style="font-size: 9px; color: #777; margin-top: 4px;">Προστέθηκε: ${movie.dateAdded}</div>
                             </div>
-                            <button onclick="window.PegasusMovies.deleteMovie('${movie.id}')"
+                            <button onclick="window.PegasusMovies.deleteMovie(${window.PegasusMobileSafe.escapeJsString(movie.id)})"
                                     style="background: transparent; border: none; color: #ff4444; font-size: 16px; padding: 0 5px; cursor: pointer;">🗑️</button>
                         </div>
                         <div style="display: flex; gap: 10px;">
                             <button class="primary-btn" style="flex: 1; padding: 10px; font-size: 11px; background: #008f25; border: 1px solid #00ff41; color: #fff;"
-                                    onclick="window.PegasusMovies.evaluateMovie('${movie.id}', 'liked')">
+                                    onclick="window.PegasusMovies.evaluateMovie(${window.PegasusMobileSafe.escapeJsString(movie.id)}, 'liked')">
                                 👍 Μου άρεσε
                             </button>
                             <button class="primary-btn" style="flex: 1; padding: 10px; font-size: 11px; background: #8f0000; border: 1px solid #ff4444; color: #fff;"
-                                    onclick="window.PegasusMovies.evaluateMovie('${movie.id}', 'disliked')">
+                                    onclick="window.PegasusMovies.evaluateMovie(${window.PegasusMobileSafe.escapeJsString(movie.id)}, 'disliked')">
                                 👎 Χάλια
                             </button>
                         </div>
@@ -161,7 +161,7 @@ saveAndRender: function(data) {
                             <div style="font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 2px;">${icon} ${movie.title}</div>
                             <div style="font-size: 9px; color: #555;">Είδατε: ${movie.dateWatched}</div>
                         </div>
-                        <button onclick="window.PegasusMovies.deleteMovie('${movie.id}')"
+                        <button onclick="window.PegasusMovies.deleteMovie(${window.PegasusMobileSafe.escapeJsString(movie.id)})"
                                 style="background: rgba(255,68,68,0.1); border: 1px solid #ff4444; color: #ff4444; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;">
                             🗑️
                         </button>

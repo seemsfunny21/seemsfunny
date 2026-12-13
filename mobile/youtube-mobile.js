@@ -128,7 +128,7 @@
 
     function loadEntries() {
         try {
-            const parsed = JSON.parse(localStorage.getItem(YouTube_DATA_KEY) || '[]');
+            const parsed = window.PegasusSafeStorage.readJSON(YouTube_DATA_KEY, []);
             return Array.isArray(parsed) ? parsed : [];
         } catch (e) {
             return [];
@@ -357,8 +357,8 @@
         container.innerHTML = entries.map(entry => {
             const title = compactTitle(entry.title || getFallbackTitle(entry.videoId));
             return `
-                <div class="pegasus-youtube-card" role="button" tabindex="0" title="${escapeHTML(title)}" aria-label="Άνοιγμα YouTube video: ${escapeHTML(title)}" onclick="window.PegasusYouTube.openVideo('${escapeHTML(entry.id)}')" onkeydown="if(event.key==='Enter'){window.PegasusYouTube.openVideo('${escapeHTML(entry.id)}')}">
-                    <button class="pegasus-youtube-delete" aria-label="Διαγραφή" onclick="event.stopPropagation(); window.PegasusYouTube.deleteLink('${escapeHTML(entry.id)}')">×</button>
+                <div class="pegasus-youtube-card" role="button" tabindex="0" title="${escapeHTML(title)}" aria-label="Άνοιγμα YouTube video: ${escapeHTML(title)}" onclick="window.PegasusYouTube.openVideo(${escapeHTML(JSON.stringify(String(entry.id ?? '')))})" onkeydown="if(event.key==='Enter'){window.PegasusYouTube.openVideo(${escapeHTML(JSON.stringify(String(entry.id ?? '')))})}">
+                    <button class="pegasus-youtube-delete" aria-label="Διαγραφή" onclick="event.stopPropagation(); window.PegasusYouTube.deleteLink(${escapeHTML(JSON.stringify(String(entry.id ?? '')))})">×</button>
                     <img src="${escapeHTML(entry.thumb)}" alt="${escapeHTML(title)}" loading="lazy">
                     <div class="pegasus-youtube-title"><span>${escapeHTML(title)}</span></div>
                 </div>

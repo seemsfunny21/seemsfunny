@@ -58,7 +58,7 @@ window.PegasusParking = {
     _readHistory: function() {
         let history = [];
         try {
-            history = JSON.parse(localStorage.getItem('pegasus_parking_history')) || [];
+            history = window.PegasusSafeStorage.readJSON('pegasus_parking_history', []);
         } catch(e) { history = []; }
 
         const seen = new Set();
