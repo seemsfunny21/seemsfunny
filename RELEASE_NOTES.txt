@@ -1,3 +1,15 @@
+PEGASUS LEGACY CLOUDSYNC REMOVAL (13/12/2026)
+- Removed legacy cloudSync.js (3,950 lines, not loaded) after the owner
+  confirmed PEGASUS is local-only and JSONBin is no longer used.
+- No CSS, UI text or functionality changes. No cache/service-worker bump:
+  no loaded file changed (documentation/tests only, plus deletion of an
+  unloaded file), so cached app-shell content remains valid at 323.
+- Git history and the pegasusbackup branch still contain the file; history
+  rewrite was not done. The effective neutralization of the old credential
+  material is the owner deleting the JSONBin bin/access keys (and possibly
+  the unused account) in the JSONBin dashboard; the master key cannot be
+  rotated.
+
 PEGASUS PHASE 2 SAFETY MAINTENANCE (CACHE/SERVICE-WORKER 323)
 - Social vault PIN is stored only as a salted PBKDF2-SHA256 hash (WebCrypto);
   legacy plaintext PINs unlock once with the same PIN and migrate automatically.
@@ -10,9 +22,10 @@ PEGASUS PHASE 2 SAFETY MAINTENANCE (CACHE/SERVICE-WORKER 323)
 - Cache/service-worker version 323; older permanent media caches are retained
   for migration. No CSS, UI text, workout or functionality changes.
 - Added .gitignore, package.json test script and PIN behavior tests.
-- Owner decisions still pending: legacy cloudSync.js history removal and
-  credential rotation, EmailJS dashboard domain restrictions, LICENSE choice,
-  repository description/visibility correction.
+- Owner actions still pending: JSONBin dashboard deletion of bin/access
+  keys (and possibly the unused account; master key cannot be rotated),
+  EmailJS dashboard domain restrictions, LICENSE choice, repository
+  description/visibility correction.
 - Medical disclaimer added to README (documentation only, no UI change).
 
 PEGASUS 311 — RESTORE ONCE-ONLY PERMANENT OFFLINE PRELOAD

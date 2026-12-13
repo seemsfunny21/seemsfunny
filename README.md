@@ -6,10 +6,11 @@
 - **Σημαντικό όριο:** οι ίδιες οι social εγγραφές παραμένουν απλό JSON στο `localStorage` και περιλαμβάνονται στα backup, ώστε να μη αλλάξει η ανάκτηση δεδομένων. Το PIN κλειδώνει την οθόνη του vault, δεν κρυπτογραφεί τα δεδομένα· κράτα τα backup αρχεία σε ασφαλές μέρος.
 - Το EmailJS CDN script καρφώθηκε στην έκδοση 3.12.1 με SRI integrity hash (desktop + mobile).
 - Νεκρά modules βγήκαν από τις offline cache λίστες (τα αρχεία παραμένουν στο repository για ιστορικούς λόγους)· η fallback cache ευθυγραμμίστηκε με το app shell.
+- Το legacy `cloudSync.js` αφαιρέθηκε από το repository (13/12/2026)· το PEGASUS είναι local-only χωρίς JSONBin. Το αρχείο παραμένει στο Git history και στο backup branch `pegasusbackup`, οπότε η ουσιαστική εξουδετέρωση των παλιών credentials είναι η διαγραφή bin/access keys/λογαριασμού JSONBin από τον ιδιοκτήτη στο dashboard του.
 - Cache/service-worker έκδοση 323, ώστε οι αλλαγές να μη σερβίρονται από παλιά cache. Οι παλιές μόνιμες media caches διατηρούνται για μετάβαση.
 - Προστέθηκαν `.gitignore`, `package.json` με `npm test` και behavior tests για το PIN migration/unlock. Καμία αλλαγή CSS.
 
-Εκκρεμείς αποφάσεις ιδιοκτήτη (δεν έγιναν σε αυτή τη φάση): αφαίρεση του legacy `cloudSync.js` από το Git history και rotation των παλιών credentials που περιέχει, domain restrictions για το EmailJS public key στο dashboard του, επιλογή LICENSE, και διόρθωση της περιγραφής/visibility του repository (αναφέρει «Private» ενώ είναι public).
+Εκκρεμείς ενέργειες/αποφάσεις ιδιοκτήτη: διαγραφή bin/access keys (και πιθανώς λογαριασμού) JSONBin στο dashboard του — το master key δεν γίνεται rotate — domain restrictions για το EmailJS public key στο dashboard του, επιλογή LICENSE, και διόρθωση της περιγραφής/visibility του repository (αναφέρει «Private» ενώ είναι public). History rewrite δεν έγινε.
 
 ## Ιατρική αποποίηση
 
@@ -90,7 +91,7 @@ Backup κώδικα πριν τη διόρθωση: `backup/pegasus-310-before-p
 
 ## Δεδομένα και βίντεο
 
-- Το PEGASUS είναι **local-only**. Το `cloudSync.js` διατηρείται ως παλιό συμβατό αρχείο αλλά **δεν φορτώνεται**, επομένως δεν υπάρχει αυτόματος συγχρονισμός μεταξύ συσκευών.
+- Το PEGASUS είναι **local-only** και δεν χρησιμοποιεί JSONBin· το legacy `cloudSync.js` αφαιρέθηκε, επομένως δεν υπάρχει αυτόματος συγχρονισμός μεταξύ συσκευών.
 - Για μεταφορά δεδομένων χρησιμοποίησε **Αποθήκευση αρχείου / Φόρτωση αρχείου** ή πλήρες τοπικό αντίγραφο / ασφαλή επαναφορά.
 - Ο φάκελος `videos/` **δεν περιλαμβάνεται** στο πακέτο που δόθηκε για επεξεργασία. Κράτησέ τον ανέπαφο στο GitHub/στη συσκευή.
 - Πριν από την ενημέρωση, πάρε τοπικό αντίγραφο των δεδομένων σου. Το ZIP του πηγαίου κώδικα **δεν** περιλαμβάνει τα προσωπικά δεδομένα που αποθηκεύει ο browser.
