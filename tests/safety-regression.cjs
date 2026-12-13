@@ -488,6 +488,12 @@ async function main() {
         assert.ok(!sw.includes('biometrics-mobile'), 'dead biometrics module not in SW cache');
         assert.ok(!sw.includes('cloudSync'), 'legacy cloudSync not in SW cache');
     });
+    check('legacy cloudSync removed and not referenced by loaded entry points or cache', () => {
+        assert.ok(!fs.existsSync(path.join(ROOT, 'cloudSync.js')), 'cloudSync.js deleted from repository');
+        for (const [name, content] of [['index.html', html], ['mobile/mobile.html', mobile], ['sw.js', sw], ['app.js', app]]) {
+            assert.ok(!content.includes('cloudSync.js'), name + ' does not load cloudSync.js');
+        }
+    });
     check('package.json test script runs the safety regression suite', () => {
         const pkg = JSON.parse(read('package.json'));
         assert.equal(pkg.private, true);
