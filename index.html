@@ -408,7 +408,7 @@
 <script src="settings.js"></script>
 <script src="optimizer.js"></script>
 <script src="pegasusBrain.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3.12.1/dist/email.min.js" integrity="sha384-VDbnsk/qjpIVHPQMkJiROI+vW/7cw0k8TFYVLUabm7EWoLEDwcXh09XQ6gQ86Y0B" crossorigin="anonymous" defer></script>
 <script src="dynamic.js"></script>
 <script src="progressUI.js"></script>
 <script src="weather.js"></script>
@@ -486,7 +486,7 @@
 
         window.addEventListener('load', () => {
             const swPath = window.location.pathname.includes('mobile/') ? '../sw.js' : './sw.js';
-            navigator.serviceWorker.register(swPath + '?v=3.36.322').catch(err => console.error("🛡️ SW Error:", err));
+            navigator.serviceWorker.register(swPath + '?v=3.36.323').catch(err => console.error("🛡️ SW Error:", err));
         });
     }
 </script>

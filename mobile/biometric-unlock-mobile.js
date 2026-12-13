@@ -332,15 +332,12 @@
             setSocialError("Αναμονή για δαχτυλικό...", GREEN);
             await verifyCredential();
 
-            const savedPin = localStorage.getItem("pegasus_master_pin");
-            const input = document.getElementById("socialPinInput");
-            if (!savedPin || !input || !window.PegasusSocial?.verifyPin) {
+            // The PIN is stored only as a hash, so biometric success
+            // unlocks through the shared vault path instead of reading it.
+            if (!window.PegasusSocial?.unlockVault) {
                 throw new Error("SOCIAL_PIN_NOT_READY");
             }
-
-            input.value = savedPin;
-            window.PegasusSocial.verifyPin();
-            input.value = "";
+            window.PegasusSocial.unlockVault();
             setSocialError("");
         } catch (e) {
             warn("social unlock failed", e);

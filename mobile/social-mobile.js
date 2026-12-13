@@ -8,6 +8,7 @@
     let currentSearchTerm = "";
     let currentSortOrder = "DESC";
     let isUnlocked = false; // 🔒 GLOBAL SECURITY STATE
+    let pinCheckInFlight = false;
 
     // 🛡️ Data Sanitization Engine (XSS Protection)
     const sanitizeHTML = (str) => {
@@ -18,35 +19,114 @@
         );
     };
 
+    // PIN is stored only as a salted PBKDF2-SHA256 hash (WebCrypto).
+    // Legacy plaintext PINs keep working once and are migrated on the
+    // first successful unlock, so the same PIN and UI flow are preserved.
+    // Note: this protects the PIN itself; social entries remain plain
+    // JSON in localStorage (see README security notes) so existing
+    // backup/restore recovery semantics do not change.
+    const PIN_HASH_PREFIX = 'pbkdf2-sha256$';
+    const PIN_ITERATIONS = 210000;
+
+    function pinCrypto() {
+        return (window.crypto && window.crypto.subtle && window.crypto.getRandomValues)
+            ? window.crypto : null;
+    }
+    function bytesToB64(bytes) {
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+    }
+    function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+    }
+    async function derivePinHash(pin, salt, iterations) {
+        const cryptoObj = pinCrypto();
+        const key = await cryptoObj.subtle.importKey(
+            'raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+        const bits = await cryptoObj.subtle.deriveBits(
+            { name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+        return new Uint8Array(bits);
+    }
+    async function hashPinForStorage(pin) {
+        const salt = pinCrypto().getRandomValues(new Uint8Array(16));
+        const hash = await derivePinHash(pin, salt, PIN_ITERATIONS);
+        return PIN_HASH_PREFIX + PIN_ITERATIONS + '$' + bytesToB64(salt) + '$' + bytesToB64(hash);
+    }
+    async function verifyPinAgainstStored(pin, stored) {
+        if (!stored.startsWith(PIN_HASH_PREFIX)) return pin === stored; // legacy plaintext
+        if (!pinCrypto()) return false;
+        const parts = stored.split('$');
+        if (parts.length !== 4) return false;
+        const iterations = parseInt(parts[1], 10);
+        if (!Number.isFinite(iterations) || iterations < 1) return false;
+        let salt, expected;
+        try { salt = b64ToBytes(parts[2]); expected = b64ToBytes(parts[3]); }
+        catch (_) { return false; }
+        const actual = await derivePinHash(pin, salt, iterations);
+        if (actual.length !== expected.length) return false;
+        let diff = 0;
+        for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+        return diff === 0;
+    }
+
     window.PegasusSocial = {
-        // 🛡️ SECURITY ENGINE
-        verifyPin: function() {
+        // Shared success path: PIN entry and (currently unloaded)
+        // biometric unlock both end here, with identical UI behavior.
+        unlockVault: function() {
+            isUnlocked = true;
+            document.getElementById('socialLockScreen').style.display = 'none';
+            document.getElementById('socialSecureArea').style.display = 'block';
+            document.getElementById('socialPinInput').value = '';
+            document.getElementById('pinError').style.display = 'none';
+            this.handleSearch(""); // Reset search and Load Data
+            this.ensureAddFormOpen();
+        },
+
+        // SECURITY ENGINE
+        verifyPin: async function() {
+            if (pinCheckInFlight) return;
+            pinCheckInFlight = true;
+            try { await this.verifyPinOnce(); }
+            finally { pinCheckInFlight = false; }
+        },
+
+        verifyPinOnce: async function() {
             const input = document.getElementById('socialPinInput').value;
-            let masterPin = localStorage.getItem('pegasus_master_pin');
+            let storedPin = localStorage.getItem('pegasus_master_pin');
 
             // 1. First-Time Setup
-            if (!masterPin) {
+            if (!storedPin) {
                 if (input.length < 4) {
                     alert("Το PIN πρέπει να έχει τουλάχιστον 4 ψηφία.");
                     return;
                 }
-                localStorage.setItem('pegasus_master_pin', input);
+                // Hash when WebCrypto is available (secure contexts such
+                // as GitHub Pages); otherwise keep the legacy behavior so
+                // the vault never becomes unusable on an old browser.
+                try { storedPin = pinCrypto() ? await hashPinForStorage(input) : input; }
+                catch (_) { storedPin = input; }
+                localStorage.setItem('pegasus_master_pin', storedPin);
                 alert("✅ Το Master PIN ορίστηκε επιτυχώς! Απομνημόνευσέ το.");
-                masterPin = input;
             }
 
             // 2. Strict Verification
-            if (input === masterPin) {
-                isUnlocked = true;
-                document.getElementById('socialLockScreen').style.display = 'none';
-                document.getElementById('socialSecureArea').style.display = 'block';
-                document.getElementById('socialPinInput').value = '';
-                document.getElementById('pinError').style.display = 'none';
-
-                this.handleSearch(""); // Reset search and Load Data
-                this.ensureAddFormOpen();
+            let ok = false;
+            try { ok = await verifyPinAgainstStored(input, storedPin); }
+            catch (_) { ok = false; }
+            if (ok) {
+                // Migrate a legacy plaintext PIN to a salted hash.
+                if (pinCrypto() && !storedPin.startsWith(PIN_HASH_PREFIX)) {
+                    try {
+                        localStorage.setItem('pegasus_master_pin', await hashPinForStorage(input));
+                    } catch (_) { /* unlock still succeeds; retry next time */ }
+                }
+                this.unlockVault();
             } else {
-                // 🛑 UNAUTHORIZED ACCESS: Lockdown Mode
+                // UNAUTHORIZED ACCESS: Lockdown Mode
                 isUnlocked = false;
                 document.getElementById('pinError').style.display = 'block';
                 document.getElementById('socialPinInput').value = '';

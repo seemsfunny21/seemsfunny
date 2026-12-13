@@ -1,0 +1,10 @@
+# Local tooling / OS noise
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local backups and exports (personal data must never be committed)
+*.zip
+pegasus-backup*.json
+*-backup.json
